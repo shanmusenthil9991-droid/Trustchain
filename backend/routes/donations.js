@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const ctrl = require('../controllers/donationController');
+const { protect } = require('../middleware/auth');
+router.get('/stats', ctrl.getPlatformStats);
+router.get('/live', ctrl.getLiveFeed);
+router.get('/mine', protect, ctrl.getMyDonations);
+router.post('/', protect, ctrl.createDonation);
+router.get('/:id', ctrl.getDonationById);
+module.exports = router;

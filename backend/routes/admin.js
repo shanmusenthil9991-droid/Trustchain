@@ -1,0 +1,12 @@
+const express = require('express');
+const router = express.Router();
+const ctrl = require('../controllers/adminController');
+const { protect, authorize } = require('../middleware/auth');
+router.use(protect, authorize('admin'));
+router.get('/dashboard', ctrl.getDashboard);
+router.get('/ngos', ctrl.getAllNGOs);
+router.put('/ngos/:id/verify', ctrl.verifyNGO);
+router.get('/users', ctrl.getAllUsers);
+router.get('/donations', ctrl.getAllDonations);
+router.post('/recalculate-trust', ctrl.recalculateTrustScores);
+module.exports = router;

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustChain — Transparent Donation Platform | SIH 2025</title>
+<meta name="description" content="Every rupee tracked on-chain. Smart contract milestone locks. AI fraud detection. India's most transparent NGO donation platform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* ── EXTRA STYLES FOR NEW FEATURES ─────────────────────────────── */
+.page-tabs { display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:28px; }
+.ptab { padding:10px 18px; cursor:pointer; border-bottom:2px solid transparent; color:var(--text2); font-size:13.5px; font-weight:600; font-family:var(--ff); background:none; border-top:none; border-left:none; border-right:none; transition:all .2s; }
+.ptab:hover { color:var(--text); }
+.ptab.active { color:var(--green); border-bottom-color:var(--green); }
+
+/* Donor Dashboard */
+.donor-layout { display:grid; grid-template-columns:220px 1fr; gap:24px; min-height:calc(100vh - 200px); }
+.donor-sidebar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; height:fit-content; position:sticky; top:80px; }
+.dlink { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-sm); color:var(--text2); font-size:13.5px; font-weight:500; cursor:pointer; transition:all .2s; margin-bottom:2px; border:none; background:none; width:100%; font-family:var(--ff); text-align:left; }
+.dlink:hover { background:var(--surface2); color:var(--text); }
+.dlink.active { background:rgba(0,229,160,0.08); color:var(--green); border-left:2px solid var(--green); }
+.dlink-icon { font-size:16px; width:20px; flex-shrink:0; }
+
+/* Auth modal */
+.auth-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:600; display:none; align-items:center; justify-content:center; backdrop-filter:blur(10px); }
+.auth-overlay.open { display:flex; }
+.auth-box { background:var(--glass2); border:1px solid var(--border-m); border-radius:var(--radius-lg); padding:36px; width:430px; max-width:96vw; box-shadow:var(--shadow-lg); animation:modalIn .25s ease; }
+.auth-tabs { display:flex; gap:0; margin-bottom:28px; border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; }
+.auth-tab { flex:1; padding:10px; text-align:center; font-size:13.5px; font-weight:700; cursor:pointer; font-family:var(--ff); border:none; background:var(--surface2); color:var(--text2); transition:all .2s; }
+.auth-tab.active { background:var(--green); color:#080C14; }
+
+/* Badge chips */
+.badge-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700; margin:3px; }
+.badge-gold { background:rgba(255,209,102,0.12); color:#FFD166; border:1px solid rgba(255,209,102,0.25); }
+.badge-silver { background:rgba(200,200,200,0.1); color:#C0C0C0; border:1px solid rgba(200,200,200,0.2); }
+.badge-bronze { background:rgba(205,127,50,0.12); color:#CD7F32; border:1px solid rgba(205,127,50,0.22); }
+.badge-green { background:rgba(0,229,160,0.08); color:var(--green); border:1px solid rgba(0,229,160,0.2); }
+
+/* Voting */
+.vote-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; transition:all .25s; }
+.vote-card:hover { border-color:rgba(0,229,160,0.22); transform:translateY(-2px); }
+.vote-bar-wrap { background:var(--surface3); border-radius:6px; height:8px; overflow:hidden; margin:10px 0 6px; }
+.vote-bar { height:100%; border-radius:6px; background:linear-gradient(90deg,var(--green),#00c88c); transition:width 1s ease; }
+.vote-btns { display:flex; gap:8px; margin-top:14px; }
+.vbtn-approve { flex:1; padding:9px; border-radius:var(--radius-sm); font-size:13px; font-weight:700; border:1px solid rgba(0,229,160,0.22); background:rgba(0,229,160,0.08); color:var(--green); cursor:pointer; font-family:var(--ff); transition:all .2s; }
+.vbtn-approve:hover { background:var(--green); color:#080C14; }
+.vbtn-reject { flex:1; padding:9px; border-radius:var(--radius-sm); font-size:13px; font-weight:700; border:1px solid rgba(255,77,77,0.22); background:rgba(255,77,77,0.08); color:var(--red); cursor:pointer; font-family:var(--ff); transition:all .2s; }
+.vbtn-reject:hover { background:var(--red); color:#fff; }
+
+/* Live feed ticker */
+.feed-item { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:var(--radius-sm); background:var(--surface2); border-left:3px solid var(--green); margin-bottom:8px; animation:slideIn .4s ease; }
+.feed-dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); flex-shrink:0; animation:pulse 2s infinite; }
+
+/* Blockchain verify pill */
+.chain-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 10px; border-radius:12px; font-family:var(--fm); }
+.chain-ok { background:rgba(0,229,160,0.08); color:var(--green); border:1px solid rgba(0,229,160,0.2); }
+.chain-pend { background:rgba(255,209,102,0.1); color:var(--yellow); border:1px solid rgba(255,209,102,0.2); }
+
+/* Progress bars */
+.prog-row { margin-bottom:14px; }
+.prog-label { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px; color:var(--text2); }
+.prog-bg { height:7px; background:var(--surface3); border-radius:7px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:7px; background:linear-gradient(90deg,var(--green),var(--blue)); transition:width 1.5s ease; }
+
+/* Map placeholder */
+.map-placeholder { height:420px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+.map-placeholder .emoji { font-size:56px; }
+
+/* Impact page */
+.impact-hero-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:40px; }
+.impact-big { background:var(--glass2); border:1px solid var(--border-m); border-radius:var(--radius); padding:28px; text-align:center; }
+.impact-big-val { font-size:36px; font-weight:800; font-family:var(--fm); background:linear-gradient(135deg,var(--green),var(--blue)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.impact-big-lbl { font-size:12px; color:var(--text3); margin-top:6px; }
+
+/* Toast updates */
+.status-bar { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:10px; align-items:center; pointer-events:none; }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo" onclick="showPage('home')">
+      <div class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      TrustChain
+    </div>
+    <div class="nav-links" id="navLinks">
+      <button class="nav-link active" data-page="home" onclick="showPage('home')">Home</button>
+      <button class="nav-link" data-page="ngos" onclick="showPage('ngos')">NGOs</button>
+      <button class="nav-link" data-page="dashboard" onclick="showPage('dashboard')">Live Chain</button>
+      <button class="nav-link" data-page="proof" onclick="showPage('proof')">Proof of Impact</button>
+      <button class="nav-link" data-page="fraud" onclick="showPage('fraud')">AI Fraud</button>
+      <button class="nav-link" data-page="voting" onclick="showPage('voting')">Vote</button>
+      <button class="nav-link" data-page="impact" onclick="showPage('impact')">Impact Map</button>
+      <button class="nav-link" data-page="admin" onclick="showPage('admin')">Admin</button>
+    </div>
+    <div class="nav-actions">
+      <div class="chain-status" id="chainStatus">
+        <span class="status-dot"></span><span id="statusText">Connecting...</span>
+      </div>
+      <button class="btn-register" onclick="showPage('register')">Register NGO</button>
+      <button class="btn-donate-nav" id="navDonateBtn" onclick="openDonate(null)">Donate Now</button>
+      <div id="navUserArea"></div>
+      <button class="hamburger" onclick="toggleMobileMenu()" id="hamburger">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════ HOME ══ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Live on Ethereum Sepolia · AI Fraud Protected
+      </div>
+      <h1 class="hero-title">
+        Donate with <span class="accent">Proof</span>,<br>Not Just Faith
+      </h1>
+      <p class="hero-sub">Every rupee is tracked on-chain. Locked in smart contracts. Released only when NGOs submit real-world verified proof. No blind trust — radical transparency.</p>
+      <div class="hero-btns">
+        <button class="btn-hero-primary" onclick="showPage('ngos')">Browse Verified NGOs →</button>
+        <button class="btn-hero-ghost" onclick="showPage('dashboard')">Live Blockchain Feed</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="chain-visual">
+        <div class="cv-ring cv-ring-1"><div class="cv-node"></div></div>
+        <div class="cv-ring cv-ring-2"><div class="cv-node"></div></div>
+        <div class="cv-ring cv-ring-3"><div class="cv-node"></div></div>
+        <div class="cv-center">⛓️</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-item"><div class="stat-num green" id="s-raised">₹7,82,000</div><div class="stat-lbl">Total Raised</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num" id="s-ngos">4</div><div class="stat-lbl">Verified NGOs</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num blue" id="s-donors">1,391</div><div class="stat-lbl">Donors</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num orange" id="s-fraud">₹2.4L</div><div class="stat-lbl">Fraud Prevented</div></div>
+    </div>
+
+    <!-- Live Feed Section -->
+    <div style="margin-bottom:60px">
+      <div class="section-head" style="margin-bottom:20px">
+        <div><h2>🔴 Live Donation Feed</h2><p style="font-size:14px;color:var(--text3);margin-top:4px">Real-time — every transaction recorded on blockchain</p></div>
+        <button class="btn-viewall" onclick="showPage('dashboard')">View All →</button>
+      </div>
+      <div id="liveFeedHome"></div>
+    </div>
+
+    <div class="how-it-works">
+      <div class="section-head"><div><h2>How TrustChain Works</h2><p>Six real problems. One complete solution.</p></div></div>
+      <div class="how-grid">
+        <div class="how-card"><div class="how-num">01</div><div class="how-icon">🔍</div><h3>KYC Verification</h3><p>Only government-approved NGOs with valid 80G/12A certificates can register. No fakes allowed.</p></div>
+        <div class="how-card"><div class="how-num">02</div><div class="how-icon">🔒</div><h3>Smart Contract Lock</h3><p>Donations split into 3 milestones (30/40/30%). Funds stay locked until proof is verified on-chain.</p></div>
+        <div class="how-card"><div class="how-num">03</div><div class="how-icon">📸</div><h3>Proof of Impact</h3><p>NGOs upload GPS-tagged photos, videos, and documents before any milestone funds are released.</p></div>
+        <div class="how-card"><div class="how-num">04</div><div class="how-icon">🤖</div><h3>AI Fraud Detection</h3><p>Auto-checks for donation spikes, GPS mismatches, duplicate images, and suspicious spending patterns.</p></div>
+        <div class="how-card"><div class="how-num">05</div><div class="how-icon">⛓️</div><h3>Immutable Record</h3><p>Every transaction is hashed on Ethereum Sepolia forever. No one can alter or delete donation history.</p></div>
+        <div class="how-card"><div class="how-num">06</div><div class="how-icon">🗳️</div><h3>Community Voting</h3><p>Donors vote on NGO funding requests. Democratic governance ensures community trust in allocations.</p></div>
+      </div>
+    </div>
+
+    <div class="featured-section">
+      <div class="section-head">
+        <div><h2>Featured NGOs</h2><p style="font-size:14px;color:var(--text3);margin-top:4px">All KYC verified · Milestone locked · AI trust scored</p></div>
+        <button class="btn-viewall" onclick="showPage('ngos')">View All NGOs →</button>
+      </div>
+      <div class="ngos-grid" id="featuredNGOs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ NGOs ══ -->
+<div class="page" id="page-ngos">
+  <div class="container">
+    <div class="page-hero"><h2>Verified NGO Directory</h2><p>All NGOs pass KYC. All funds are milestone-locked. Full transparency guaranteed.</p></div>
+    <div class="filter-bar">
+      <input class="search-input" placeholder="🔍  Search by name or category..." id="ngoSearch" oninput="filterNGOs()">
+      <div class="filter-tabs" id="catFilters">
+        <button class="ftab active" onclick="setCat('',this)">All</button>
+        <button class="ftab" onclick="setCat('Education',this)">Education</button>
+        <button class="ftab" onclick="setCat('Health',this)">Health</button>
+        <button class="ftab" onclick="setCat('Healthcare',this)">Healthcare</button>
+        <button class="ftab" onclick="setCat('Environment',this)">Environment</button>
+        <button class="ftab" onclick="setCat('Food',this)">Food</button>
+        <button class="ftab" onclick="setCat('Disaster Relief',this)">Disaster Relief</button>
+      </div>
+    </div>
+    <div class="ngos-grid" id="allNGOs"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ DASHBOARD ══ -->
+<div class="page" id="page-dashboard">
+  <div class="container">
+    <div class="page-hero"><h2>Blockchain Dashboard</h2><p>Live on-chain data. Every transaction is immutable and publicly verifiable.</p></div>
+    <div class="dash-layout">
+      <div class="dash-main">
+        <div class="card">
+          <div class="card-head">Recent Transactions<span class="live-badge">● LIVE</span></div>
+          <div id="txList"></div>
+        </div>
+        <div class="card" style="margin-top:22px">
+          <div class="card-head">Live Blockchain Feed<span class="live-badge">● AUTO</span></div>
+          <div id="chainFeed"></div>
+        </div>
+      </div>
+      <div class="dash-side">
+        <div class="card">
+          <div class="card-head">Fund Milestones</div>
+          <div class="milestone-track" id="milestoneTrack"></div>
+        </div>
+        <div class="card" style="margin-top:22px">
+          <div class="card-head">Fund Distribution</div>
+          <div id="fundDistChart"></div>
+        </div>
+        <div class="card" style="margin-top:22px">
+          <div class="card-head">Impact Numbers</div>
+          <div class="impact-grid" id="impactGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PROOF OF IMPACT ══ -->
+<div class="page" id="page-proof">
+  <div class="container">
+    <div class="page-hero"><h2>Proof of Impact</h2><p>Every proof is AI-verified and stored on IPFS. Funds only release after verification.</p></div>
+    <div class="proof-grid" id="proofGrid"></div>
+    <div style="margin-top:44px">
+      <div class="card">
+        <div class="card-head">Submit Proof (NGO Portal)</div>
+        <div id="proofSubmitForm">
+          <div class="form-row">
+            <div class="form-group"><label>Your NGO ID</label><input class="finput" placeholder="e.g. 1" id="pf-ngoid" type="number" min="1"></div>
+            <div class="form-group"><label>Milestone Number (0/1/2)</label><input class="finput" placeholder="0" id="pf-milestone" type="number" min="0" max="2"></div>
+          </div>
+          <div class="form-group"><label>IPFS Hash of Proof</label><input class="finput" placeholder="QmXXXXXXXXXXXXXXXXXXXXXXXXXX" id="pf-ipfs"></div>
+          <div class="form-group"><label>GPS Coordinates</label><input class="finput" placeholder="11.6643, 78.1460" id="pf-gps"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Title</label><input class="finput" placeholder="Food distribution camp" id="pf-title"></div>
+            <div class="form-group"><label>People Helped</label><input class="finput" type="number" placeholder="250" id="pf-people"></div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea class="finput ftextarea" placeholder="Describe the work done..." id="pf-desc"></textarea></div>
+          <div class="upload-zone" onclick="simulateUpload(this)">
+            <div>📷 Click to attach proof image / video</div>
+            <div style="font-size:12px;margin-top:5px;opacity:0.5">JPG, MP4, PDF — max 50MB</div>
+          </div>
+          <button class="btn-submit" style="margin-top:16px" onclick="submitProof()">Submit Proof to Blockchain →</button>
+          <div class="form-success" id="proofSuccess">✅ Proof submitted! IPFS hash recorded on-chain. Admin will review within 24h.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ AI FRAUD ══ -->
+<div class="page" id="page-fraud">
+  <div class="container">
+    <div class="page-hero"><h2>AI Fraud Detection</h2><p>Continuous monitoring of all NGO activity. Suspicious behaviour triggers alerts and freezes funds.</p></div>
+    <div class="fraud-overview">
+      <div class="fraud-stat"><div class="fstat-num" style="color:var(--green)">98.2%</div><div class="fstat-lbl">Detection Accuracy</div></div>
+      <div class="fraud-stat"><div class="fstat-num" style="color:var(--red)" id="fraudAlertCount">3</div><div class="fstat-lbl">Active Alerts</div></div>
+      <div class="fraud-stat"><div class="fstat-num" style="color:var(--blue)">₹2.4L</div><div class="fstat-lbl">Funds Protected</div></div>
+      <div class="fraud-stat"><div class="fstat-num" style="color:var(--orange)" id="fraudChecksRun">61</div><div class="fstat-lbl">Total Checks Run</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">NGO Risk Assessment</div>
+        <div id="fraudCards"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">Detection Rules</div>
+        <div class="rules-list">
+          <div class="rule-item"><div class="rule-icon">🖼️</div><div><div class="rule-title">Duplicate Image Detection</div><div class="rule-desc">Same image submitted multiple times across milestones triggers immediate flag</div></div></div>
+          <div class="rule-item"><div class="rule-icon">📍</div><div><div class="rule-title">GPS Coordinate Validation</div><div class="rule-desc">Proof GPS must match NGO's declared project location within 2km radius</div></div></div>
+          <div class="rule-item"><div class="rule-icon">💸</div><div><div class="rule-title">Donation Spike Analysis</div><div class="rule-desc">Flags donations >5x the donor's average or from accounts <24h old</div></div></div>
+          <div class="rule-item"><div class="rule-icon">📅</div><div><div class="rule-title">Timeline Consistency</div><div class="rule-desc">Proof submission dates must align with declared project milestones</div></div></div>
+          <div class="rule-item"><div class="rule-icon">📈</div><div><div class="rule-title">Inactivity After Funding</div><div class="rule-desc">NGOs with high funding but zero proof submissions are auto-flagged</div></div></div>
+          <div class="rule-item"><div class="rule-icon">🧾</div><div><div class="rule-title">Receipt Verification</div><div class="rule-desc">Expense receipts cross-checked with reported spending on-chain</div></div></div>
+        </div>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+          <div class="card-head" style="border-bottom:none;padding-bottom:0;margin-bottom:14px">Manual Flag</div>
+          <input class="finput" placeholder="NGO ID" id="flag-id" type="number" min="1">
+          <input class="finput" style="margin-top:10px" placeholder="Reason for flagging..." id="flag-reason">
+          <button class="btn-submit" style="background:linear-gradient(135deg,var(--red),#c03030);box-shadow:0 4px 16px rgba(255,77,77,0.25);margin-top:10px" onclick="flagNGO()">🚨 Flag NGO</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:22px">
+      <div class="card-head">🚨 Flagged Donations (AI Detected)</div>
+      <div id="flaggedDonations"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ VOTING ══ -->
+<div class="page" id="page-voting">
+  <div class="container">
+    <div class="page-hero" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+      <div><h2>Community Voting</h2><p>Vote on NGO funding requests. Democratic governance with on-chain quorum.</p></div>
+      <div id="voteCreateBtn"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px" id="votingGrid">
+      <div style="color:var(--text3);padding:32px;text-align:center;font-size:14px">Loading voting requests...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ IMPACT MAP ══ -->
+<div class="page" id="page-impact">
+  <div class="container">
+    <div class="page-hero"><h2>🌍 Impact Map & Stats</h2><p>Geographic distribution of donations and real-world outcomes across India.</p></div>
+    <div class="impact-hero-grid" id="impactHeroGrid">
+      <div class="impact-big"><div class="impact-big-val" id="imp-total">₹0</div><div class="impact-big-lbl">Total Donated</div></div>
+      <div class="impact-big"><div class="impact-big-val" id="imp-count">0</div><div class="impact-big-lbl">Transactions</div></div>
+      <div class="impact-big"><div class="impact-big-val" id="imp-ngos">0</div><div class="impact-big-lbl">Active NGOs</div></div>
+      <div class="impact-big"><div class="impact-big-val" id="imp-people">0+</div><div class="impact-big-lbl">People Impacted (est.)</div></div>
+    </div>
+    <div class="two-col" style="margin-bottom:28px">
+      <div>
+        <div style="position:relative;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div style="font-weight:700;font-size:14px">🗺️ NGO Locations — India</div>
+            <span style="font-size:11px;background:rgba(0,229,160,0.1);color:var(--green);padding:3px 10px;border-radius:12px;font-weight:600">● Live Demo</span>
+          </div>
+          <div id="indiaSvgMap" style="width:100%;height:380px;position:relative;overflow:hidden">
+            <svg viewBox="0 0 600 650" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+              <!-- India outline simplified -->
+              <path d="M200,30 L230,25 L270,30 L310,28 L350,40 L380,55 L400,80 L420,110 L430,140 L440,170 L450,200 L460,230 L465,260 L460,290 L455,320 L445,350 L430,375 L415,400 L400,425 L385,445 L370,460 L355,475 L340,490 L325,505 L310,520 L300,535 L290,525 L275,510 L260,495 L245,478 L230,460 L215,440 L200,415 L185,390 L175,365 L165,340 L158,315 L150,290 L145,260 L140,230 L142,200 L145,170 L150,140 L160,110 L175,85 L190,62 Z" fill="rgba(0,229,160,0.06)" stroke="rgba(0,229,160,0.3)" stroke-width="1.5"/>
+              <!-- Kashmir/North region -->
+              <path d="M200,30 L220,15 L250,8 L280,5 L310,10 L340,20 L360,35 L350,40 L310,28 L270,30 L230,25 Z" fill="rgba(0,229,160,0.04)" stroke="rgba(0,229,160,0.2)" stroke-width="1"/>
+              <!-- Northeast -->
+              <path d="M380,55 L400,45 L430,50 L450,65 L445,85 L430,90 L420,110 L400,80 Z" fill="rgba(0,229,160,0.04)" stroke="rgba(0,229,160,0.2)" stroke-width="1"/>
+              <!-- Sri Lanka hint -->
+              <ellipse cx="315" cy="575" rx="15" ry="22" fill="rgba(79,163,255,0.08)" stroke="rgba(79,163,255,0.2)" stroke-width="1"/>
+
+              <!-- Grid lines subtle -->
+              <line x1="100" y1="200" x2="500" y2="200" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+              <line x1="100" y1="350" x2="500" y2="350" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+              <line x1="200" y1="30" x2="350" y2="530" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+
+              <!-- NGO Location Dots with pulse rings -->
+              <!-- Chennai (EduCare Foundation) -->
+              <circle cx="352" cy="455" r="18" fill="rgba(0,229,160,0.08)" class="pulse-ring"/>
+              <circle cx="352" cy="455" r="10" fill="rgba(0,229,160,0.15)" stroke="var(--green)" stroke-width="1.5"/>
+              <circle cx="352" cy="455" r="5" fill="var(--green)"/>
+              <text x="368" y="452" font-size="11" fill="rgba(255,255,255,0.9)" font-family="Sora,sans-serif" font-weight="600">EduCare</text>
+              <text x="368" y="464" font-size="9" fill="rgba(0,229,160,0.8)" font-family="Sora,sans-serif">Chennai · ₹1.45L</text>
+
+              <!-- Mumbai (HealthFirst India) -->
+              <circle cx="195" cy="320" r="18" fill="rgba(79,163,255,0.08)" class="pulse-ring"/>
+              <circle cx="195" cy="320" r="10" fill="rgba(79,163,255,0.15)" stroke="var(--blue)" stroke-width="1.5"/>
+              <circle cx="195" cy="320" r="5" fill="var(--blue)"/>
+              <text x="211" y="317" font-size="11" fill="rgba(255,255,255,0.9)" font-family="Sora,sans-serif" font-weight="600">HealthFirst</text>
+              <text x="211" y="329" font-size="9" fill="rgba(79,163,255,0.8)" font-family="Sora,sans-serif">Mumbai · ₹2.30L</text>
+
+              <!-- Pune (GreenEarth NGO) -->
+              <circle cx="210" cy="355" r="14" fill="rgba(167,139,250,0.08)" class="pulse-ring"/>
+              <circle cx="210" cy="355" r="8" fill="rgba(167,139,250,0.15)" stroke="#A78BFA" stroke-width="1.5"/>
+              <circle cx="210" cy="355" r="4" fill="#A78BFA"/>
+              <text x="226" y="352" font-size="11" fill="rgba(255,255,255,0.9)" font-family="Sora,sans-serif" font-weight="600">GreenEarth</text>
+              <text x="226" y="364" font-size="9" fill="rgba(167,139,250,0.8)" font-family="Sora,sans-serif">Pune · ₹0.87L</text>
+
+              <!-- Coimbatore (AnnaDaan Trust) -->
+              <circle cx="295" cy="475" r="20" fill="rgba(255,209,102,0.08)" class="pulse-ring"/>
+              <circle cx="295" cy="475" r="12" fill="rgba(255,209,102,0.15)" stroke="var(--yellow)" stroke-width="1.5"/>
+              <circle cx="295" cy="475" r="6" fill="var(--yellow)"/>
+              <text x="312" y="472" font-size="11" fill="rgba(255,255,255,0.9)" font-family="Sora,sans-serif" font-weight="600">AnnaDaan</text>
+              <text x="312" y="484" font-size="9" fill="rgba(255,209,102,0.8)" font-family="Sora,sans-serif">Coimbatore · ₹3.20L</text>
+
+              <!-- Delhi dot -->
+              <circle cx="270" cy="130" r="6" fill="rgba(255,77,77,0.5)" stroke="rgba(255,77,77,0.8)" stroke-width="1"/>
+              <text x="280" y="134" font-size="9" fill="rgba(255,255,255,0.5)" font-family="Sora,sans-serif">Delhi</text>
+
+              <!-- Bangalore dot -->
+              <circle cx="300" cy="445" r="5" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+              <text x="310" y="449" font-size="9" fill="rgba(255,255,255,0.4)" font-family="Sora,sans-serif">Bengaluru</text>
+
+              <!-- Kolkata dot -->
+              <circle cx="390" cy="270" r="5" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+              <text x="400" y="274" font-size="9" fill="rgba(255,255,255,0.4)" font-family="Sora,sans-serif">Kolkata</text>
+
+              <!-- Legend -->
+              <rect x="30" y="570" width="160" height="68" rx="8" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <text x="42" y="588" font-size="10" fill="rgba(255,255,255,0.6)" font-family="Sora,sans-serif" font-weight="600">NGO LOCATIONS</text>
+              <circle cx="42" cy="602" r="4" fill="var(--green)"/><text x="52" y="606" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Sora,sans-serif">Education</text>
+              <circle cx="42" cy="617" r="4" fill="var(--blue)"/><text x="52" y="621" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Sora,sans-serif">Healthcare</text>
+              <circle cx="100" cy="602" r="4" fill="var(--yellow)"/><text x="110" y="606" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Sora,sans-serif">Food</text>
+              <circle cx="100" cy="617" r="4" fill="#A78BFA"/><text x="110" y="621" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Sora,sans-serif">Environment</text>
+
+              <!-- Donation flow lines -->
+              <line x1="195" y1="320" x2="295" y2="475" stroke="rgba(255,209,102,0.15)" stroke-width="1" stroke-dasharray="4,3"/>
+              <line x1="352" y1="455" x2="295" y2="475" stroke="rgba(0,229,160,0.15)" stroke-width="1" stroke-dasharray="4,3"/>
+            </svg>
+            <style>
+              .pulse-ring { animation: svgPulse 2.5s ease-in-out infinite; }
+              @keyframes svgPulse { 0%,100%{opacity:0.4;r:16} 50%{opacity:0.8;r:22} }
+            </style>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">💰 Category Breakdown</div>
+        <div id="catBreakdown"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">NGO Locations</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:4px" id="ngoLocationList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ DONOR DASHBOARD ══ -->
+<div class="page" id="page-mydonations">
+  <div class="container">
+    <div class="page-hero"><h2>My Dashboard</h2><p>Your donation history, badges, and impact overview.</p></div>
+    <div class="donor-layout">
+      <div class="donor-sidebar">
+        <button class="dlink active" onclick="donorTab('overview',this)"><span class="dlink-icon">📊</span>Overview</button>
+        <button class="dlink" onclick="donorTab('donations',this)"><span class="dlink-icon">💰</span>My Donations</button>
+        <button class="dlink" onclick="donorTab('badges',this)"><span class="dlink-icon">🏅</span>Badges</button>
+        <button class="dlink" onclick="donorTab('impact',this)"><span class="dlink-icon">🌍</span>My Impact</button>
+      </div>
+      <div id="donorMain"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ REGISTER NGO ══ -->
+<div class="page" id="page-register">
+  <div class="container">
+    <div class="page-hero"><h2>Register Your NGO</h2><p>Complete KYC verification to start receiving transparent, milestone-based donations.</p></div>
+    <div class="register-layout">
+      <div class="register-form-wrap">
+        <div class="step-bar">
+          <div class="step-item active" id="si-1"><div class="step-circle">1</div><div class="step-label">Basic Info</div></div>
+          <div class="step-line"></div>
+          <div class="step-item" id="si-2"><div class="step-circle">2</div><div class="step-label">KYC Docs</div></div>
+          <div class="step-line"></div>
+          <div class="step-item" id="si-3"><div class="step-circle">3</div><div class="step-label">Bank Details</div></div>
+        </div>
+        <div class="card" id="reg-p1">
+          <div class="form-row">
+            <div class="form-group"><label>NGO Name *</label><input class="finput" placeholder="EduCare Foundation" id="r-name"></div>
+            <div class="form-group"><label>Registration Number *</label><input class="finput" placeholder="NGO/TN/2024/12345" id="r-regno"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Category *</label>
+              <select class="finput" id="r-cat">
+                <option>Education</option><option>Health</option><option>Food Relief</option>
+                <option>Environment</option><option>Women Empowerment</option><option>Disaster Relief</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Founded Year</label><input class="finput" placeholder="2018" type="number" id="r-year" min="1900" max="2025"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>City</label><input class="finput" placeholder="Chennai" id="r-city"></div>
+            <div class="form-group"><label>State</label><input class="finput" placeholder="Tamil Nadu" id="r-state"></div>
+          </div>
+          <div class="form-group"><label>About Your NGO *</label><textarea class="finput ftextarea" placeholder="Describe what your NGO does, where you operate, and how donations will be used..." id="r-desc"></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Contact Email *</label><input class="finput" type="email" placeholder="info@yourngo.org" id="r-email"></div>
+            <div class="form-group"><label>Contact Phone *</label><input class="finput" placeholder="+91 98765 43210" id="r-phone"></div>
+          </div>
+          <div class="form-group"><label>Website (Optional)</label><input class="finput" placeholder="https://yourngo.org" id="r-web"></div>
+          <div class="form-group"><label>Wallet Address (MetaMask) *</label><input class="finput" placeholder="0x..." id="r-wallet"><div class="form-hint">Funds will be released to this address via smart contract</div></div>
+          <button class="btn-submit" onclick="regStep(2)">Continue → KYC Documents</button>
+        </div>
+        <div class="card" id="reg-p2" style="display:none">
+          <div class="info-alert">🔒 All documents are encrypted and stored securely. Only admin can view for verification purposes.</div>
+          <div class="form-group"><label>Trust / Society Registration Certificate *</label><div class="upload-zone" onclick="fakeUpload(this,'cert')">📄 Click to upload PDF / JPG</div></div>
+          <div class="form-group"><label>80G / 12A Certificate (Income Tax Exemption) *</label><div class="upload-zone" onclick="fakeUpload(this,'80g')">📄 Click to upload PDF</div></div>
+          <div class="form-group"><label>FCRA Certificate (if applicable)</label><div class="upload-zone" onclick="fakeUpload(this,'fcra')">📄 Click to upload PDF</div></div>
+          <div class="form-group"><label>Representative Aadhaar + PAN *</label><div class="upload-zone" onclick="fakeUpload(this,'kyc')">📄 Click to upload</div></div>
+          <div class="form-group"><label>IPFS Hash (if you pre-uploaded docs to Pinata)</label><input class="finput" placeholder="QmXXX... (optional)" id="r-ipfs"></div>
+          <div class="form-row">
+            <button class="btn-submit" style="background:var(--surface2);color:var(--text);box-shadow:none" onclick="regStep(1)">← Back</button>
+            <button class="btn-submit" onclick="regStep(3)">Continue → Bank Details</button>
+          </div>
+        </div>
+        <div class="card" id="reg-p3" style="display:none">
+          <div class="form-row">
+            <div class="form-group"><label>Bank Account Number *</label><input class="finput" placeholder="Account number" id="r-bank"></div>
+            <div class="form-group"><label>IFSC Code *</label><input class="finput" placeholder="SBIN0001234" id="r-ifsc"></div>
+          </div>
+          <div class="form-group"><label>Bank Name</label><input class="finput" placeholder="State Bank of India" id="r-bankname"></div>
+          <div class="form-group"><label>UPI ID (Optional)</label><input class="finput" placeholder="ngo@upi" id="r-upi"></div>
+          <div class="info-alert">ℹ️ After submission, admin reviews your KYC within 2–3 business days. You'll get email confirmation once verified and listed publicly.</div>
+          <div class="form-row">
+            <button class="btn-submit" style="background:var(--surface2);color:var(--text);box-shadow:none" onclick="regStep(2)">← Back</button>
+            <button class="btn-submit" onclick="submitRegistration()">✅ Submit Application</button>
+          </div>
+        </div>
+        <div class="card success-card" id="reg-success" style="display:none">
+          <div class="success-anim">🎉</div>
+          <h3>Application Submitted!</h3>
+          <p>Our team will verify your KYC documents within <strong>2–3 business days</strong>. You'll receive an email once approved and listed on TrustChain.</p>
+          <div class="app-id-box" id="appIdBox">Application ID: <strong>#TC-2025-001</strong></div>
+          <button class="btn-submit" style="max-width:280px;margin:0 auto;display:block" onclick="showPage('home')">Back to Home</button>
+        </div>
+      </div>
+      <div class="register-sidebar">
+        <div class="card">
+          <div class="card-head">Verification Process</div>
+          <div class="reg-steps">
+            <div class="rs-item"><div class="rs-dot done">✓</div><div><div class="rs-title">Submit Application</div><div class="rs-desc">Fill all 3 steps with valid information</div></div></div>
+            <div class="rs-item"><div class="rs-dot pending"></div><div><div class="rs-title">Admin KYC Review</div><div class="rs-desc">Documents verified in 2–3 business days</div></div></div>
+            <div class="rs-item"><div class="rs-dot pending"></div><div><div class="rs-title">Blockchain Registration</div><div class="rs-desc">Wallet address added to smart contract</div></div></div>
+            <div class="rs-item"><div class="rs-dot pending"></div><div><div class="rs-title">Go Live</div><div class="rs-desc">Start receiving milestone-locked donations</div></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <div class="card-head">Benefits of Verification</div>
+          <ul class="benefit-list">
+            <li>✓ Appear in donor search results</li>
+            <li>✓ Smart contract milestone funding</li>
+            <li>✓ AI Trust Score displayed publicly</li>
+            <li>✓ Tax-exempt donation receipts</li>
+            <li>✓ AI fraud protection for your NGO</li>
+            <li>✓ Immutable donation history on blockchain</li>
+            <li>✓ Community voting for funding requests</li>
+            <li>✓ UPI + Card + Crypto support</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ ADMIN ══ -->
+<div class="page" id="page-admin">
+  <div class="container">
+    <div class="page-hero"><h2>Admin Panel</h2><p>Review NGO applications, verify KYC, release milestone funds, manage fraud alerts, and recalculate AI trust scores.</p></div>
+    <div class="admin-login" id="adminLogin">
+      <div class="card" style="width:400px;padding:36px">
+        <div class="card-head" style="text-align:center;justify-content:center;font-size:16px;border-bottom:none;margin-bottom:24px">🔐 Admin Access</div>
+        <div class="form-group"><label>Email</label><input class="finput" type="email" placeholder="admin@trustchain.org" id="adminEmail" value="admin@trustchain.org"></div>
+        <div class="form-group"><label>Password</label><input class="finput" type="password" placeholder="Admin password" id="adminPass" value="Admin@123456" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+        <button class="btn-submit" onclick="adminLogin()">Login →</button>
+        <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text3);font-family:var(--fm)">Demo: admin@trustchain.org / Admin@123456</div>
+      </div>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <div class="stats-bar" style="margin-bottom:28px" id="adminStatsBar">
+        <div class="stat-item"><div class="stat-num green" id="adm-s-funds">₹0</div><div class="stat-lbl">Total Funds</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-num" id="adm-s-users">0</div><div class="stat-lbl">Users</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-num blue" id="adm-s-ngos">0</div><div class="stat-lbl">Verified NGOs</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-num orange" id="adm-s-donations">0</div><div class="stat-lbl">Total Donations</div></div>
+      </div>
+      <div class="page-tabs" style="margin-bottom:24px">
+        <button class="ptab active" onclick="adminTab('pending',this)">⏳ Pending NGOs</button>
+        <button class="ptab" onclick="adminTab('allngos',this)">🏛️ All NGOs</button>
+        <button class="ptab" onclick="adminTab('flagged',this)">🚨 Flagged Donations</button>
+        <button class="ptab" onclick="adminTab('users',this)">👥 All Users</button>
+        <button class="ptab" onclick="adminTab('milestones',this)">🔓 Release Funds</button>
+      </div>
+      <div id="adminTabContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ DONATE MODAL ══ -->
+<div class="modal-bg" id="modalBg" onclick="closeDonate()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">Make a Donation</div>
+      <button class="modal-close" onclick="closeDonate()">✕</button>
+    </div>
+    <div class="modal-ngo" id="modalNGOName">Supporting: <strong>EduCare Foundation</strong></div>
+    <div class="lock-info">
+      <span class="lock-icon">🔒</span>
+      <span>Funds locked in smart contract · Released in 3 milestones only after verified real-world proof · Recorded on Ethereum blockchain</span>
+    </div>
+    <div class="form-group">
+      <label>Select Amount</label>
+      <div class="amount-grid">
+        <button class="amt-btn" onclick="setAmt(100,this)">₹100</button>
+        <button class="amt-btn active" onclick="setAmt(500,this)">₹500</button>
+        <button class="amt-btn" onclick="setAmt(1000,this)">₹1,000</button>
+        <button class="amt-btn" onclick="setAmt(2000,this)">₹2,000</button>
+        <button class="amt-btn" onclick="setAmt(5000,this)">₹5,000</button>
+        <button class="amt-btn" onclick="setAmt(10000,this)">₹10,000</button>
+      </div>
+      <input class="finput" type="number" placeholder="Or enter custom amount (₹)" id="customAmt" style="margin-top:10px" min="1">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select class="finput" id="donateCategory">
+        <option value="food">🍱 Food</option>
+        <option value="education">📚 Education</option>
+        <option value="healthcare">🏥 Healthcare</option>
+        <option value="infrastructure">🏗️ Infrastructure</option>
+        <option value="other">📦 Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <div class="pay-methods">
+        <button class="pay-btn active" onclick="setPay(this,'upi')">📱 UPI</button>
+        <button class="pay-btn" onclick="setPay(this,'card')">💳 Card</button>
+        <button class="pay-btn" onclick="setPay(this,'netbanking')">🏦 Net Banking</button>
+        <button class="pay-btn" onclick="setPay(this,'crypto')">⛓️ Crypto</button>
+      </div>
+    </div>
+    <div class="form-group" id="upiForm"><label>UPI ID</label><input class="finput" placeholder="yourname@upi" id="upiId"></div>
+    <div class="form-group" id="cardForm" style="display:none">
+      <label>Card Number</label>
+      <input class="finput" placeholder="4111 1111 1111 1111" maxlength="19" id="cardNum">
+      <div class="form-row" style="margin-top:10px">
+        <input class="finput" placeholder="MM/YY" id="cardExp" maxlength="5">
+        <input class="finput" placeholder="CVV" id="cardCvv" maxlength="3">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Your Name <span style="opacity:.4;font-weight:400">(optional)</span></label>
+      <input class="finput" placeholder="Anonymous" id="donorName">
+      <div class="anon-row"><input type="checkbox" id="anonCheck"><label for="anonCheck" style="cursor:pointer">Keep my donation anonymous on-chain</label></div>
+    </div>
+    <div class="modal-fee-note">Platform fee: 2% · Remaining 98% goes directly to NGO smart contract · Blockchain recorded</div>
+    <button class="btn-donate-final" id="donateFinalBtn" onclick="submitDonate()">Donate Securely →</button>
+    <div class="donate-success" id="donateSuccess">
+      <div class="ds-icon">✅</div>
+      <div class="ds-title">Donation Successful!</div>
+      <div class="ds-hash" id="dsHash">TX: 0x...</div>
+      <div id="dsBlockchain" style="margin-top:8px;font-size:12px"></div>
+      <div class="ds-note">Funds locked in smart contract. Released across 3 milestones as NGO submits verified proof of impact.</div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH OVERLAY -->
+<div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()">
+  <div class="auth-box" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div style="font-size:20px;font-weight:800">👤 Account</div>
+      <button onclick="closeAuth()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text3);width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="authMode('login',this)">Login</button>
+      <button class="auth-tab" onclick="authMode('register',this)">Register</button>
+    </div>
+    <div id="authAlert"></div>
+    <div id="authForm"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.9.0/ethers.umd.min.js" crossorigin="anonymous"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
